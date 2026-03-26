@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Presentació — Sistema Vehicles Abandonats · Marratxí</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0B1426;
+    --navy-mid: #0F1E3A;
+    --navy-light: #152848;
+    --gold: #D4A017;
+    --gold-light: #F5C842;
+    --gold-dim: rgba(212,160,23,0.15);
+    --white: #ffffff;
+    --gray: #94a3b8;
+    --slide-w: 1280px;
+    --slide-h: 720px;
+  }
+
+  html, body { height: 100%; background: #111827; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; }
+
+  /* ── CONTROLS ── */
+  #controls {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 10px 20px;
+    z-index: 1000;
+    font-family: inherit;
+  }
+  #controls button {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 7px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  #controls button:hover { background: rgba(255,255,255,0.2); }
+  #controls button.primary { background: var(--gold); color: var(--navy); border-color: var(--gold); font-weight: 700; }
+  #counter { color: #94a3b8; font-size: 13px; min-width: 70px; text-align: center; }
+  #slide-title-bar { color: #fff; font-size: 12px; opacity: 0.6; }
+
+  /* ── SLIDES CONTAINER ── */
+  #viewport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 48px);
+    padding: 20px;
+  }
+
+  .slide {
+    width: var(--slide-w);
+    height: var(--slide-h);
+    max-width: 100%;
+    aspect-ratio: 16/9;
+    display: none;
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    flex-shrink: 0;
+  }
+  .slide.active { display: flex; }
+
+  /* ── COMMON LAYOUT HELPERS ── */
+  .s-full { width: 100%; height: 100%; }
+  .s-dark { background: linear-gradient(160deg, #0B1426 0%, #0F1E3A 60%, #152848 100%); color: #fff; }
+  .s-light { background: #f0f4f8; color: var(--navy); }
+  .s-white { background: #fff; color: var(--navy); }
+
+  .slide-inner {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    padding: 54px 68px;
+    position: relative;
+  }
+
+  /* Decorative corner accent */
+  .accent-tl::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle at top left, rgba(212,160,23,0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .accent-br::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle at bottom right, rgba(255,255,255,0.04), transparent 70%);
+    pointer-events: none;
+  }
+
+  .slide-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .slide-tag.dark { color: rgba(212,160,23,0.7); }
+
+  h1.slide-title {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+  }
+  h1.slide-title span { color: var(--gold-light); }
+
+  h2.slide-h2 {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  h2.slide-h2 .accent { color: var(--gold); }
+
+  .slide-sub {
+    font-size: 17px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  .slide-sub.dark { color: var(--gray); }
+
+  .gold-bar { width: 48px; height: 4px; background: var(--gold); border-radius: 2px; margin: 16px 0; }
+
+  /* ── CARD GRID ── */
+  .card-grid {
+    display: grid;
+    gap: 14px;
+    flex: 1;
+    align-content: start;
+  }
+  .card-grid.col-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.col-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card.light-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card .icon { font-size: 26px; margin-bottom: 8px; display: block; }
+  .card h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #fff;
+  }
+  .card h4.dark { color: var(--navy); }
+  .card p { font-size: 11.5px; color: rgba(255,255,255,0.58); line-height: 1.45; }
+  .card p.dark { color: var(--gray); }
+
+  /* ── BADGE ROW ── */
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .badge {
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+  .badge.b-gold  { background: var(--gold-dim); color: var(--gold-light); border-color: rgba(212,160,23,0.3); }
+  .badge.b-blue  { background: rgba(96,165,250,0.12); color: #93c5fd; border-color: rgba(96,165,250,0.25); }
+  .badge.b-green { background: rgba(74,222,128,0.1); color: #86efac; border-color: rgba(74,222,128,0.25); }
+  .badge.b-navy-light { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+
+  /* ── TABLE ── */
+  .s-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  .s-table th {
+    background: var(--navy);
+    color: #fff;
+    padding: 9px 13px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .s-table td {
+    padding: 9px 13px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #374151;
+  }
+  .s-table tr:nth-child(even) td { background: #f8fafc; }
+
+  /* ── TWO-COL LAYOUT ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; flex: 1; }
+  .two-col-60 { display: grid; grid-template-columns: 60% 40%; gap: 40px; flex: 1; }
+
+  /* ── STAT BIG ── */
+  .stat-block { text-align: center; }
+  .stat-block .num {
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .stat-block .lbl { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+  /* ── STEP LIST ── */
+  .step-list { list-style: none; }
+  .step-list li {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    background: var(--gold);
+    color: var(--navy);
+    border-radius: 50%;
+    font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-list li div strong { display: block; font-size: 13px; color: var(--navy); margin-bottom: 2px; }
+  .step-list li div p { font-size: 11.5px; color: var(--gray); margin: 0; }
+
+  /* ── SLIDE NUMBER ── */
+  .slide-num {
+    position: absolute;
+    bottom: 22px; right: 30px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    font-weight: 600;
+  }
+  .slide-num.dark { color: rgba(11,20,38,0.2); }
+
+  /* ── DIVIDER LINE ── */
+  .hdivider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 16px 0; }
+  .hdivider.dark { border-color: #e2e8f0; }
+
+  /* ── ICON ROW ── */
+  .icon-check { color: #4ade80; margin-right: 6px; }
+
+  /* ── RESPONSIVE SCALE ── */
+  @media (max-width: 1360px) {
+    .slide { transform-origin: top center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="viewport">
+
+  <!-- ══ SLIDE 1: PORTADA ══ -->
+  <div class="slide s-dark accent-tl accent-br active" id="slide-1">
+    <div class="slide-inner" style="justify-content:space-between;">
+      <div>
+        <div class="slide-tag">Ajuntament de Marratxí · Policia Local · Març 2026</div>
+        <h1 class="slide-title" style="margin-top:20px;">
+          Sistema de Gestió de<br/><span>Vehicles Abandonats</span>
+        </h1>
+        <p class="slide-sub" style="margin-top:14px; max-width:600px;">
+          Plataforma digital per digitalitzar les denúncies ciutadanes i la gestió policial d'expedients de vehicles abandonats.
+        </p>
+      </div>
+
+      <div>
+        <div class="badge-row" style="margin-bottom:28px;">
+          <span class="badge b-gold">Portal ciutadà 24/7</span>
+          <span class="badge b-gold">Panell policial</span>
+          <span class="badge b-blue">RGPD compliant</span>
+          <span class="badge b-blue">2FA · JWT</span>
+          <span class="badge b-green">Mobile-first · PWA</span>
+          <span class="badge b-green">Codi obert · Sense llicències</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:20px; max-width:520px;">
+          <div class="stat-block"><div class="num">24/7</div><div class="lbl">Denúncies online</div></div>
+          <div class="stat-block"><div class="num">0€</div><div class="lbl">Llicències</div></div>
+          <div class="stat-block"><div class="num">2FA</div><div class="lbl">Seguretat agents</div></div>
+          <div class="stat-block"><div class="num">RGPD</div><div class="lbl">Compliment legal</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">1 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 2: PROBLEMÀTICA ══ -->
+  <div class="slide s-white" id="slide-2">
+    <div class="slide-inner">
+      <div class="slide-tag" style="color:var(--gold);">02 — Context</div>
+      <h2 class="slide-h2">La situació <span class="accent">actual</span></h2>
+      <div class="gold-bar"></div>
+      <div class="card-grid col-2" style="margin-top:8px;">
+        <div class="card light-card" style="border-left:4px solid #ef4444;">
+          <span class="icon">📞</span>
+          <h4 class="dark">Canal únic de denúncia</h4>
+          <p class="dark">El ciutadà només pot avisar per telèfon o en persona. Fora d'horari d'oficina, no hi ha alternativa.</p>
+        </div>
+        <div class="card light-card" style="border-left:4px solid #ef4444;">
+          <span class="icon">🔍</span>
+          <h4 class="dark">Sense traçabilitat</h4>
+          <p class="dark">El denunciant no sap si la seva denúncia ha estat rebuda ni en quin estat es troba l'expedient.</p>
+        </div>
+        <div class="card light-card" style="border-left:4px solid #f97316;">
+          <span class="icon">📄</span>
+          <h4 class="dark">Gestió manual en paper</h4>
+          <p class="dark">Sense sistema centralitzat. Les incidències es reben verbalment o en paper, amb risc de pèrdua.</p>
+        </div>
+        <div class="card light-card" style="border-left:4px solid #f97316;">
+          <span class="icon">📊</span>
+          <h4 class="dark">Absència de dades</h4>
+          <p class="dark">No hi ha historial digital ni estadístiques, impossibilitant el compliment de l'art. 30 del RGPD.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num dark">2 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 3: LA SOLUCIÓ ══ -->
+  <div class="slide s-dark accent-tl" id="slide-3">
+    <div class="slide-inner">
+      <div class="slide-tag">03 — Solució</div>
+      <h2 class="slide-h2" style="color:#fff;">Una plataforma, <span style="color:var(--gold-light);">dues cares</span></h2>
+      <div class="gold-bar"></div>
+      <div class="two-col" style="margin-top:8px; gap:24px;">
+        <div>
+          <p style="font-size:11px; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px;">Portal ciutadà — Accés públic</p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span style="font-size:20px;">📋</span>
+                <div><h4>Formulari guiat 4 passos</h4><p>Descripció, ubicació GPS, fotos i contacte voluntari.</p></div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span style="font-size:20px;">🔍</span>
+                <div><h4>Seguiment per codi únic</h4><p>El ciutadà consulta l'estat en qualsevol moment.</p></div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span style="font-size:20px;">📱</span>
+                <div><h4>PWA mobile-first</h4><p>Funciona al mòbil sense instal·lar cap app.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:11px; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px;">Panell policial — Accés restringit</p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span style="font-size:20px;">🗂️</span>
+                <div><h4>Llistat i filtratge</h4><p>Totes les denúncies centralitzades, filtres per estat i data.</p></div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span style="font-size:20px;">✏️</span>
+                <div><h4>Gestió d'expedients</h4><p>Canvi d'estat, notes internes i fotos adjuntes.</p></div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span style="font-size:20px;">📊</span>
+                <div><h4>Estadístiques i auditoria</h4><p>Dades de gestió i registre immutable per al RGPD.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">3 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 4: PORTAL CIUTADÀ ══ -->
+  <div class="slide s-light" id="slide-4">
+    <div class="slide-inner">
+      <div class="slide-tag" style="color:var(--gold);">04 — Portal ciutadà</div>
+      <h2 class="slide-h2">Formulari de denúncia <span class="accent">en 4 passos</span></h2>
+      <div class="gold-bar"></div>
+      <div class="card-grid col-4" style="margin-top:10px;">
+        <div class="card light-card" style="border-top:3px solid var(--gold);">
+          <div style="width:32px;height:32px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:10px;">1</div>
+          <h4 class="dark">Vehicle</h4>
+          <p class="dark">Matrícula (opcional), tipus, color i descripció de l'estat.</p>
+        </div>
+        <div class="card light-card" style="border-top:3px solid var(--gold);">
+          <div style="width:32px;height:32px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:10px;">2</div>
+          <h4 class="dark">Ubicació</h4>
+          <p class="dark">Adreça manual o detecció automàtica GPS. Precisió màxima.</p>
+        </div>
+        <div class="card light-card" style="border-top:3px solid var(--gold);">
+          <div style="width:32px;height:32px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:10px;">3</div>
+          <h4 class="dark">Fotos</h4>
+          <p class="dark">Fins a 5 fotografies directament des del mòbil.</p>
+        </div>
+        <div class="card light-card" style="border-top:3px solid var(--gold);">
+          <div style="width:32px;height:32px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:10px;">4</div>
+          <h4 class="dark">Confirmació</h4>
+          <p class="dark">Contacte voluntari + consentiment RGPD + codi de seguiment.</p>
+        </div>
+      </div>
+      <div style="margin-top:18px; padding:14px 18px; background:#fff; border-radius:8px; border:1px solid #e2e8f0; display:flex; align-items:center; gap:12px;">
+        <span style="font-size:24px;">🔑</span>
+        <p style="margin:0; font-size:13px; color:var(--navy);"><strong>Codi de seguiment únic:</strong> un cop enviada la denúncia, el ciutadà rep un codi alfanumèric que li permet consultar l'estat de la seva denúncia en qualsevol moment des del portal, sense necessitat de registre.</p>
+      </div>
+    </div>
+    <div class="slide-num dark">4 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 5: PANELL POLICIAL ══ -->
+  <div class="slide s-dark accent-tl" id="slide-5">
+    <div class="slide-inner">
+      <div class="slide-tag">05 — Panell policial</div>
+      <h2 class="slide-h2" style="color:#fff;">Eines per als <span style="color:var(--gold-light);">agents</span></h2>
+      <div class="gold-bar"></div>
+      <div class="card-grid col-3" style="margin-top:8px;">
+        <div class="card">
+          <span class="icon">🗂️</span>
+          <h4>Llistat de denúncies</h4>
+          <p>Vista centralitzada amb filtres per estat (pendent / en revisió / resolt / tancat), data i cerca.</p>
+        </div>
+        <div class="card">
+          <span class="icon">🖼️</span>
+          <h4>Detall d'expedient</h4>
+          <p>Visualització completa: fotos, ubicació, historial de canvis, notes internes de l'agent.</p>
+        </div>
+        <div class="card">
+          <span class="icon">✏️</span>
+          <h4>Actualització d'estat</h4>
+          <p>Canvi d'estat amb un clic. Notes d'actuació i de resolució. El ciutadà veu el canvi en temps real.</p>
+        </div>
+        <div class="card">
+          <span class="icon">📊</span>
+          <h4>Estadístiques</h4>
+          <p>Resum de denúncies per estat i evolució temporal per a la presa de decisions.</p>
+        </div>
+        <div class="card">
+          <span class="icon">👮</span>
+          <h4>Gestió d'agents (admin)</h4>
+          <p>Alta, modificació i desactivació de comptes d'agents des del panell, sense tocar el servidor.</p>
+        </div>
+        <div class="card">
+          <span class="icon">📋</span>
+          <h4>Registre d'auditoria</h4>
+          <p>Historial immutable de tots els accessos i canvis. Compliment art. 30 RGPD garantit.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">5 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 6: SEGURETAT ══ -->
+  <div class="slide s-white" id="slide-6">
+    <div class="slide-inner">
+      <div class="slide-tag" style="color:var(--gold);">06 — Seguretat</div>
+      <h2 class="slide-h2">Seguretat <span class="accent">multicapa</span></h2>
+      <div class="gold-bar"></div>
+      <div class="two-col" style="margin-top:8px; gap:28px; align-items:start;">
+        <div>
+          <table class="s-table">
+            <thead>
+              <tr><th>Capa</th><th>Tecnologia</th><th>Detall</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Contrasenyes</td><td>bcrypt</td><td>Cost factor 12</td></tr>
+              <tr><td>Tokens accés</td><td>JWT HS256</td><td>Exp. 15 minuts</td></tr>
+              <tr><td>Tokens refresc</td><td>Crypto SHA-256</td><td>7 dies, rotació</td></tr>
+              <tr><td>Doble factor</td><td>TOTP RFC 6238</td><td>Google Auth / Authy</td></tr>
+              <tr><td>Força bruta</td><td>Rate limiting</td><td>Max 10/15 min</td></tr>
+              <tr><td>Capçaleres HTTP</td><td>Helmet.js</td><td>CSP, HSTS, XFO</td></tr>
+              <tr><td>Registre</td><td>PostgreSQL</td><td>Audit log immutable</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:14px 16px;">
+            <p style="font-size:12px; font-weight:700; color:#166534; margin-bottom:6px;">🔐 Autenticació en dos passos (2FA)</p>
+            <p style="font-size:11.5px; color:#374151; margin:0;">Obligatori per a tots els agents en producció. Compatible amb Google Authenticator i Authy.</p>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:14px 16px;">
+            <p style="font-size:12px; font-weight:700; color:#1d4ed8; margin-bottom:6px;">🔒 IP anonimitzada</p>
+            <p style="font-size:11.5px; color:#374151; margin:0;">No s'emmagatzema la IP directa. S'usa el hash SHA-256, que no permet identificar el denunciant.</p>
+          </div>
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:14px 16px;">
+            <p style="font-size:12px; font-weight:700; color:#92400e; margin-bottom:6px;">🛡️ Registre d'auditoria</p>
+            <p style="font-size:11.5px; color:#374151; margin:0;">Cada acció queda registrada amb usuari, hora i detall. Immutable i accessible per l'administrador.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num dark">6 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 7: RGPD ══ -->
+  <div class="slide s-dark accent-tl" id="slide-7">
+    <div class="slide-inner">
+      <div class="slide-tag">07 — Compliment legal</div>
+      <h2 class="slide-h2" style="color:#fff;">RGPD i <span style="color:var(--gold-light);">LOPDGDD</span></h2>
+      <div class="gold-bar"></div>
+      <div class="card-grid col-2" style="margin-top:8px;">
+        <div class="card">
+          <span class="icon">⚖️</span>
+          <h4>Base legal — art. 6.1.e RGPD</h4>
+          <p>Missió d'interès públic. Ordenança municipal de vehicles abandonats i LBRL art. 25.</p>
+        </div>
+        <div class="card">
+          <span class="icon">✂️</span>
+          <h4>Minimització de dades</h4>
+          <p>Nom, email i telèfon del denunciant 100% voluntaris. Només s'exigeix la descripció del vehicle i la ubicació.</p>
+        </div>
+        <div class="card">
+          <span class="icon">☑️</span>
+          <h4>Consentiment exprés</h4>
+          <p>Checkbox RGPD obligatori amb text legal visible i enllaç a la Política de Privacitat dedicada.</p>
+        </div>
+        <div class="card">
+          <span class="icon">🗑️</span>
+          <h4>Dret d'oblit (art. 17)</h4>
+          <p>Anonimització automàtica programada als 5 anys des de la resolució de l'expedient.</p>
+        </div>
+        <div class="card">
+          <span class="icon">📋</span>
+          <h4>Registre d'activitats (art. 30)</h4>
+          <p>Taula audit_log immutable a PostgreSQL. Tots els accessos i canvis queden registrats.</p>
+        </div>
+        <div class="card">
+          <span class="icon">📄</span>
+          <h4>Política de privacitat</h4>
+          <p>Pàgina dedicada al portal ciutadà conforme al RGPD, LOPDGDD i Llei 4/2011 de les Illes Balears.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">7 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 8: ARQUITECTURA TÈCNICA ══ -->
+  <div class="slide s-light" id="slide-8">
+    <div class="slide-inner">
+      <div class="slide-tag" style="color:var(--gold);">08 — Tecnologia</div>
+      <h2 class="slide-h2">Arquitectura <span class="accent">tècnica</span></h2>
+      <div class="gold-bar"></div>
+      <div class="card-grid col-4" style="margin-top:8px;">
+        <div class="card light-card" style="border-top:3px solid #3b82f6;">
+          <span class="icon">🌐</span>
+          <h4 class="dark">Frontend</h4>
+          <p class="dark">React + Vite + Tailwind CSS. PWA instal·lable. Mobile-first.</p>
+        </div>
+        <div class="card light-card" style="border-top:3px solid #10b981;">
+          <span class="icon">⚙️</span>
+          <h4 class="dark">Backend</h4>
+          <p class="dark">Node.js + Express. API REST. Gestió de fitxers i validació robusta.</p>
+        </div>
+        <div class="card light-card" style="border-top:3px solid #8b5cf6;">
+          <span class="icon">🗄️</span>
+          <h4 class="dark">Base de dades</h4>
+          <p class="dark">PostgreSQL 14+. Migracions automàtiques. Audit log immutable.</p>
+        </div>
+        <div class="card light-card" style="border-top:3px solid var(--gold);">
+          <span class="icon">🔐</span>
+          <h4 class="dark">Auth</h4>
+          <p class="dark">JWT + bcrypt + TOTP 2FA. Tokens de refresc amb rotació.</p>
+        </div>
+      </div>
+      <div style="margin-top:16px; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:16px 20px;">
+        <p style="font-size:11.5px; font-weight:700; color:var(--navy); margin-bottom:8px;">✅ Requisits del servidor (mínims)</p>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; font-size:11.5px; color:#374151;">
+          <span>🖥️ Ubuntu 22.04 LTS</span>
+          <span>💾 2 GB RAM (4 GB rec.)</span>
+          <span>💿 20 GB SSD</span>
+          <span>🔒 IP fixa + SSL gratuït</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:14px 20px;">
+        <p style="font-size:12px; color:#166534; margin:0;">💶 <strong>Cost de llicències: 0 €.</strong> Tot el programari és de codi obert (Node.js, React, PostgreSQL). L'únic cost és el servidor, que pot ser la infraestructura existent de l'ajuntament.</p>
+      </div>
+    </div>
+    <div class="slide-num dark">8 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 9: PLA D'IMPLANTACIÓ ══ -->
+  <div class="slide s-dark accent-tl" id="slide-9">
+    <div class="slide-inner">
+      <div class="slide-tag">09 — Implantació</div>
+      <h2 class="slide-h2" style="color:#fff;">Posada en marxa <span style="color:var(--gold-light);">en 1 dia</span></h2>
+      <div class="gold-bar"></div>
+      <div class="two-col" style="margin-top:8px; gap:32px;">
+        <ul class="step-list">
+          <li>
+            <div class="step-num">1</div>
+            <div>
+              <strong style="color:#fff;">Preparació del servidor (1–2 h)</strong>
+              <p style="color:var(--gray);">Node.js, PostgreSQL, firewall, SSL Let's Encrypt gratuït.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-num">2</div>
+            <div>
+              <strong style="color:#fff;">Configuració (30 min)</strong>
+              <p style="color:var(--gray);">Variables d'entorn, secrets JWT i migració automàtica de la BD.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-num">3</div>
+            <div>
+              <strong style="color:#fff;">Posada en marxa (15 min)</strong>
+              <p style="color:var(--gray);">Inici dels serveis. Verificació del portal i del panell policial.</p>
+            </div>
+          </li>
+        </ul>
+        <ul class="step-list">
+          <li>
+            <div class="step-num">4</div>
+            <div>
+              <strong style="color:#fff;">Alta d'agents (15 min)</strong>
+              <p style="color:var(--gray);">Creació de comptes i configuració del 2FA per a cada agent.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-num">5</div>
+            <div>
+              <strong style="color:#fff;">Formació (1–2 h)</strong>
+              <p style="color:var(--gray);">Sessió pràctica amb els agents: denúncies, estats, estadístiques.</p>
+            </div>
+          </li>
+          <li>
+            <div class="step-num">6</div>
+            <div>
+              <strong style="color:#fff;">Producció</strong>
+              <p style="color:var(--gray);">Publicació de l'URL al web municipal i difusió als ciutadans.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">9 / 10</div>
+  </div>
+
+  <!-- ══ SLIDE 10: TANCAMENT ══ -->
+  <div class="slide s-dark accent-tl accent-br" id="slide-10">
+    <div class="slide-inner" style="justify-content:space-between; align-items:center; text-align:center;">
+      <div style="width:100%;">
+        <div class="slide-tag" style="text-align:center;">10 — Passos següents</div>
+        <div class="gold-bar" style="margin: 14px auto;"></div>
+        <h1 class="slide-title" style="font-size:40px;">Llestos per a la<br/><span>implantació</span></h1>
+        <p class="slide-sub" style="margin: 16px auto; max-width:560px;">El sistema està completament desenvolupat i llest per desplegar-se a la infraestructura de l'Ajuntament de Marratxí.</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; width:100%;">
+        <div class="card" style="text-align:left;">
+          <span class="icon">🖥️</span>
+          <h4>Reunió tècnica</h4>
+          <p>Revisió de la infraestructura de servidor disponible a l'ajuntament.</p>
+        </div>
+        <div class="card" style="text-align:left;">
+          <span class="icon">⚖️</span>
+          <h4>Revisió legal</h4>
+          <p>Validació de la política de privacitat amb el DPD de l'ajuntament.</p>
+        </div>
+        <div class="card" style="text-align:left;">
+          <span class="icon">🚀</span>
+          <h4>Calendari de posada en marxa</h4>
+          <p>Acord sobre el domini, la formació dels agents i la data de llançament.</p>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:20px; width:100%; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:11px; color:rgba(255,255,255,0.4);">Sistema de Gestió de Vehicles Abandonats · Policia Local de Marratxí</div>
+        <div style="font-size:11px; color:rgba(255,255,255,0.4);">Març 2026</div>
+      </div>
+    </div>
+    <div class="slide-num">10 / 10</div>
+  </div>
+
+</div><!-- /viewport -->
+
+<!-- ── CONTROLS ── -->
+<div id="controls">
+  <button onclick="goTo(0)">⏮ Inici</button>
+  <button onclick="prev()">← Anterior</button>
+  <span id="counter">1 / 10</span>
+  <button onclick="next()" class="primary">Següent →</button>
+  <button onclick="goTo(9)">Final ⏭</button>
+  &nbsp;&nbsp;
+  <span id="slide-title-bar"></span>
+  &nbsp;&nbsp;
+  <button onclick="toggleFullscreen()">⛶ Pantalla completa</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const titles = [
+    'Portada','Problemàtica actual','La solució','Portal ciutadà',
+    'Panell policial','Seguretat multicapa','RGPD i LOPDGDD',
+    'Arquitectura tècnica','Pla d\'implantació','Passos següents'
+  ];
+  let current = 0;
+
+  function show(n) {
+    slides.forEach((s, i) => s.classList.toggle('active', i === n));
+    current = n;
+    document.getElementById('counter').textContent = (n + 1) + ' / ' + slides.length;
+    document.getElementById('slide-title-bar').textContent = titles[n] || '';
+  }
+
+  function next() { if (current < slides.length - 1) show(current + 1); }
+  function prev() { if (current > 0) show(current - 1); }
+  function goTo(n) { show(Math.max(0, Math.min(slides.length - 1, n))); }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); prev(); }
+    if (e.key === 'Home')  goTo(0);
+    if (e.key === 'End')   goTo(slides.length - 1);
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  });
+
+  show(0);
+</script>
+</body>
+</html>

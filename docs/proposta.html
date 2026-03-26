@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Proposta — Sistema de Gestió de Vehicles Abandonats · Ajuntament de Marratxí</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0B1426;
+    --navy-mid: #0F1E3A;
+    --gold: #D4A017;
+    --gold-light: #F5C842;
+    --text: #1a1a2e;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --bg-light: #f8fafc;
+  }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+    font-size: 10.5pt;
+    line-height: 1.6;
+  }
+
+  /* ── PAGE LAYOUT ── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 0;
+    background: #fff;
+  }
+
+  @media print {
+    body { margin: 0; }
+    .page { width: 100%; margin: 0; box-shadow: none; }
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    section { page-break-inside: avoid; }
+  }
+
+  /* ── PRINT BUTTON ── */
+  .print-bar {
+    background: var(--navy);
+    color: #fff;
+    text-align: center;
+    padding: 12px;
+    font-size: 13px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .print-bar button {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    padding: 6px 20px;
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+    margin-left: 12px;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    background: linear-gradient(160deg, #0B1426 0%, #0F1E3A 60%, #152848 100%);
+    color: #fff;
+    padding: 60px 50px 50px;
+    min-height: 297mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover-top { display: flex; align-items: center; gap: 18px; }
+  .cover-badge {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(212,160,23,0.4);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 9pt;
+    color: #c8a84b;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .cover-divider {
+    width: 60px;
+    height: 3px;
+    background: var(--gold);
+    margin: 30px 0 20px;
+    border-radius: 2px;
+  }
+  .cover h1 {
+    font-size: 30pt;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .cover h1 span { color: var(--gold-light); }
+  .cover .subtitle {
+    font-size: 13pt;
+    color: rgba(255,255,255,0.65);
+    font-weight: 300;
+    margin-bottom: 40px;
+  }
+  .cover-meta {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .cover-meta-item label {
+    display: block;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .cover-meta-item span {
+    font-size: 10pt;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ── CONTENT AREA ── */
+  .content {
+    padding: 45px 50px;
+  }
+
+  /* ── SECTION HEADINGS ── */
+  .section-label {
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  h2 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  h2::after {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+    margin-top: 8px;
+    margin-bottom: 16px;
+  }
+  h3 {
+    font-size: 11pt;
+    font-weight: 600;
+    color: var(--navy-mid);
+    margin: 18px 0 8px;
+  }
+
+  /* ── BODY TEXT ── */
+  p { margin-bottom: 10px; color: #374151; }
+  ul { margin: 8px 0 12px 18px; }
+  ul li { margin-bottom: 5px; color: #374151; }
+
+  /* ── CALLOUT BOX ── */
+  .callout {
+    background: var(--bg-light);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+  }
+  .callout strong { color: var(--navy); }
+
+  /* ── FEATURE GRID ── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .feature-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: #fafbff;
+  }
+  .feature-card .icon {
+    font-size: 18px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .feature-card h4 {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .feature-card p {
+    font-size: 9pt;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* ── TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 9.5pt;
+  }
+  th {
+    background: var(--navy);
+    color: #fff;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 8.5pt;
+    letter-spacing: 0.03em;
+  }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: #374151;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* ── SECURITY BADGES ── */
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .badge {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 8.5pt;
+    font-weight: 600;
+  }
+  .badge.green { background: #F0FDF4; color: #166534; border-color: #BBF7D0; }
+  .badge.gold  { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+
+  /* ── STEP LIST ── */
+  .steps { list-style: none; margin: 14px 0; padding: 0; }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 9pt;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .steps li p { margin: 0; font-size: 9.5pt; }
+  .steps li strong { display: block; font-weight: 600; color: var(--navy); margin-bottom: 1px; }
+
+  /* ── FOOTER ── */
+  .doc-footer {
+    background: var(--bg-light);
+    border-top: 2px solid var(--gold);
+    padding: 30px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8.5pt;
+    color: var(--muted);
+  }
+  .doc-footer strong { color: var(--navy); display: block; margin-bottom: 2px; }
+
+  section { margin-bottom: 36px; }
+</style>
+</head>
+<body>
+
+<!-- Print bar (no imprimeix) -->
+<div class="print-bar no-print">
+  Per desar com a PDF: <button onclick="window.print()">Imprimir / Desar PDF</button>
+  &nbsp;· Recomanat: Chrome o Edge, mida A4, marges mínims
+</div>
+
+<!-- ══════════════════════ PORTADA ══════════════════════ -->
+<div class="page">
+  <div class="cover">
+    <div>
+      <div class="cover-top">
+        <div class="cover-badge">Document tècnic · Proposta</div>
+        <div class="cover-badge" style="border-color:rgba(255,255,255,0.2); color:rgba(255,255,255,0.5);">Confidencial</div>
+      </div>
+
+      <div class="cover-divider"></div>
+
+      <h1>Sistema de Gestió de<br/><span>Vehicles Abandonats</span></h1>
+      <p class="subtitle">Plataforma digital per a la Policia Local de Marratxí</p>
+
+      <div style="margin-top: 32px;">
+        <p style="color:rgba(255,255,255,0.6); font-size:9.5pt; margin-bottom:8px;">Funcionalitats principals:</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <span style="background:rgba(212,160,23,0.15); border:1px solid rgba(212,160,23,0.3); color:#F5C842; padding:5px 12px; border-radius:20px; font-size:9pt; font-weight:600;">Portal ciutadà</span>
+          <span style="background:rgba(212,160,23,0.15); border:1px solid rgba(212,160,23,0.3); color:#F5C842; padding:5px 12px; border-radius:20px; font-size:9pt; font-weight:600;">Panell policial</span>
+          <span style="background:rgba(212,160,23,0.15); border:1px solid rgba(212,160,23,0.3); color:#F5C842; padding:5px 12px; border-radius:20px; font-size:9pt; font-weight:600;">RGPD compliant</span>
+          <span style="background:rgba(212,160,23,0.15); border:1px solid rgba(212,160,23,0.3); color:#F5C842; padding:5px 12px; border-radius:20px; font-size:9pt; font-weight:600;">2FA · JWT</span>
+          <span style="background:rgba(212,160,23,0.15); border:1px solid rgba(212,160,23,0.3); color:#F5C842; padding:5px 12px; border-radius:20px; font-size:9pt; font-weight:600;">Mobile-first</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <label>Destinatari</label>
+        <span>Ajuntament de Marratxí<br/>Policia Local</span>
+      </div>
+      <div class="cover-meta-item">
+        <label>Data</label>
+        <span>Març 2026</span>
+      </div>
+      <div class="cover-meta-item">
+        <label>Versió</label>
+        <span>1.0 — Producció</span>
+      </div>
+      <div class="cover-meta-item">
+        <label>Estat</label>
+        <span>Llest per a desplegament</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ CONTINGUT ══════════════════════ -->
+<div class="page page-break">
+<div class="content">
+
+  <!-- 1. Resum executiu -->
+  <section>
+    <div class="section-label">01</div>
+    <h2>Resum executiu</h2>
+    <p>
+      Es presenta una <strong>plataforma web completa</strong> per digitalitzar el procés de denúncia i gestió de vehicles abandonats al terme municipal de Marratxí. La solució substitueix el circuit actual (telèfon / paper) per un sistema àgil, traçable i conforme amb la normativa de protecció de dades.
+    </p>
+    <div class="callout">
+      <strong>Objectiu:</strong> Reduir el temps de resposta a les denúncies, oferir transparència al ciutadà sobre l'estat del seu expedient i proporcionar als agents de la Policia Local eines modernes de gestió, tot complint el RGPD i la LOPDGDD.
+    </div>
+    <p>
+      La solució és <strong>operativa des del primer dia</strong>: no requereix llicències de programari, s'executa en infraestructura pròpia de l'ajuntament i s'ha dissenyat específicament per a les necessitats de la Policia Local de Marratxí.
+    </p>
+  </section>
+
+  <!-- 2. Problema -->
+  <section>
+    <div class="section-label">02</div>
+    <h2>Problemàtica actual</h2>
+    <p>El procés actual de gestió de vehicles abandonats presenta diverses limitacions:</p>
+    <ul>
+      <li><strong>Canal únic de denúncia</strong> — el ciutadà només pot avisar per telèfon o en persona, fora d'horaris d'oficina no hi ha alternativa.</li>
+      <li><strong>Sense traçabilitat</strong> — el denunciant no sap en quin estat es troba el seu expedient ni si ha estat atès.</li>
+      <li><strong>Gestió manual</strong> — els agents reben les incidències en paper o verbalment, sense sistema centralitzat.</li>
+      <li><strong>Absència de registre</strong> — no hi ha historial digitalitzat que permeti anàlisi estadística ni compliment de l'art. 30 del RGPD.</li>
+      <li><strong>Dificultats en la coordinació</strong> — sense eina compartida, la comunicació entre agents és ineficient.</li>
+    </ul>
+  </section>
+
+  <!-- 3. Solució -->
+  <section>
+    <div class="section-label">03</div>
+    <h2>La solució proposada</h2>
+    <p>Una plataforma de dues cares integrades en una sola aplicació web:</p>
+
+    <h3>Portal ciutadà (accés públic)</h3>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="icon">📋</span>
+        <h4>Formulari guiat en 4 passos</h4>
+        <p>Descripció del vehicle, ubicació (text o GPS), fotos i dades de contacte voluntàries.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">📍</span>
+        <h4>Geolocalització GPS</h4>
+        <p>Detecció automàtica de la posició del vehicle per millorar la precisió de la denúncia.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">🔍</span>
+        <h4>Seguiment per codi</h4>
+        <p>El ciutadà rep un codi únic i pot consultar l'estat del seu expedient en qualsevol moment.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">📱</span>
+        <h4>Disseny mobile-first</h4>
+        <p>Optimitzat per a mòbil. Funciona com a PWA: es pot afegir a la pantalla d'inici.</p>
+      </div>
+    </div>
+
+    <h3>Panell policial (accés restringit)</h3>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="icon">🗂️</span>
+        <h4>Llistat i filtratge</h4>
+        <p>Totes les denúncies en una vista, filtrades per estat, data o agent assignat.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">✏️</span>
+        <h4>Gestió d'expedients</h4>
+        <p>Actualització d'estat (pendent → en revisió → resolt), notes internes i visualització de fotos.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">📊</span>
+        <h4>Estadístiques</h4>
+        <p>Resum de denúncies per estat i evolució temporal per a la presa de decisions.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">👮</span>
+        <h4>Gestió d'agents (admin)</h4>
+        <p>L'administrador pot crear, modificar i desactivar comptes d'agents sense accés al servidor.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+</div>
+
+<!-- ══════════════════════ SEGURETAT I LEGAL ══════════════════════ -->
+<div class="page page-break">
+<div class="content">
+
+  <section>
+    <div class="section-label">04</div>
+    <h2>Seguretat i compliment legal</h2>
+
+    <h3>Arquitectura de seguretat</h3>
+    <div class="badge-row">
+      <span class="badge">JWT 15 min</span>
+      <span class="badge">Refresh token 7 dies</span>
+      <span class="badge">bcrypt cost=12</span>
+      <span class="badge">2FA TOTP (RFC 6238)</span>
+      <span class="badge green">Rate limiting</span>
+      <span class="badge green">Helmet.js (CSP, HSTS)</span>
+      <span class="badge green">Audit log immutable</span>
+      <span class="badge gold">IP hash SHA-256</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Capa de seguretat</th>
+          <th>Tecnologia</th>
+          <th>Detall</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Hash de contrasenyes</td><td>bcrypt</td><td>Cost factor 12 — resistent a força bruta</td></tr>
+        <tr><td>Tokens d'accés</td><td>JWT HS256</td><td>Caducitat: 15 minuts</td></tr>
+        <tr><td>Tokens de refresc</td><td>Crypto random + SHA-256</td><td>Caducitat: 7 dies, rotació en cada ús</td></tr>
+        <tr><td>Autenticació en dos passos</td><td>TOTP (RFC 6238)</td><td>Compatible Google Authenticator / Authy</td></tr>
+        <tr><td>Protecció força bruta</td><td>express-rate-limit</td><td>Màx. 10 intents login / 15 min</td></tr>
+        <tr><td>Capçaleres HTTP</td><td>Helmet.js</td><td>CSP, HSTS, X-Frame-Options, etc.</td></tr>
+        <tr><td>Registre d'auditoria</td><td>PostgreSQL immutable</td><td>Tots els accessos i canvis (art. 30 RGPD)</td></tr>
+        <tr><td>Anonimització d'IP</td><td>SHA-256 hash</td><td>No s'emmagatzema la IP directa</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Compliment RGPD i LOPDGDD</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Requisit legal</th>
+          <th>Implementació</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Base legal (art. 6.1.e RGPD)</td><td>Missió d'interès públic — Ordenança municipal vehicles / LBRL art. 25</td></tr>
+        <tr><td>Minimització de dades</td><td>Dades del denunciant 100% voluntàries (nom, email, telèfon)</td></tr>
+        <tr><td>Consentiment exprés</td><td>Checkbox RGPD obligatori amb text legal visible</td></tr>
+        <tr><td>Dret d'oblit (art. 17)</td><td>Anonimització automàtica programada als 5 anys</td></tr>
+        <tr><td>Registre d'activitats (art. 30)</td><td>Taula <em>audit_log</em> immutable en PostgreSQL</td></tr>
+        <tr><td>Responsabilitat proactiva</td><td>Tots els accessos i modificacions queden enregistrats</td></tr>
+        <tr><td>Política de privacitat</td><td>Pàgina dedicada accessible des del portal ciutadà</td></tr>
+        <tr><td>Seguretat de les dades (art. 32)</td><td>HTTPS, JWT, 2FA, bcrypt, rate limiting, Helmet</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Normativa aplicable:</strong> RGPD (UE) 2016/679 · LOPDGDD 3/2018 · Llei 4/2011 bona administració Illes Balears · Llei 19/2013 transparència
+    </div>
+  </section>
+
+  <!-- 5. Arquitectura tècnica -->
+  <section>
+    <div class="section-label">05</div>
+    <h2>Arquitectura tècnica</h2>
+    <p>Solució de codi obert, sense llicències, desplegable en servidors propis de l'ajuntament:</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="icon">⚙️</span>
+        <h4>Backend — Node.js + Express</h4>
+        <p>API REST robusta, gestió de fitxers, validació de dades i control d'errors centralitzat.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">🗄️</span>
+        <h4>Base de dades — PostgreSQL</h4>
+        <p>Motor de base de dades relacional d'empresa, fiable i gratuït. Migracions automàtiques incloses.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">🌐</span>
+        <h4>Frontend — React + Vite</h4>
+        <p>Aplicació web ràpida i moderna. PWA instal·lable en mòbils sense passar per cap botiga.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">🎨</span>
+        <h4>UI — Tailwind CSS</h4>
+        <p>Disseny responsiu i professional, adaptat a la imatge de la Policia Local de Marratxí.</p>
+      </div>
+    </div>
+
+    <h3>Requisits mínims del servidor</h3>
+    <table>
+      <thead><tr><th>Component</th><th>Requisit mínim</th><th>Recomanat</th></tr></thead>
+      <tbody>
+        <tr><td>Sistema operatiu</td><td>Ubuntu 22.04 LTS</td><td>Ubuntu 24.04 LTS</td></tr>
+        <tr><td>RAM</td><td>2 GB</td><td>4 GB</td></tr>
+        <tr><td>Disc</td><td>20 GB SSD</td><td>50 GB SSD</td></tr>
+        <tr><td>Node.js</td><td>v18 LTS</td><td>v20 LTS</td></tr>
+        <tr><td>PostgreSQL</td><td>14</td><td>16</td></tr>
+        <tr><td>Connectivitat</td><td>IP fixa + domini</td><td>IP fixa + domini + SSL Let's Encrypt</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+</div>
+
+<!-- ══════════════════════ IMPLANTACIÓ I PASSOS SEGÜENTS ══════════════════════ -->
+<div class="page page-break">
+<div class="content">
+
+  <section>
+    <div class="section-label">06</div>
+    <h2>Pla d'implantació</h2>
+    <p>El desplegament es pot realitzar en menys d'una jornada de treball:</p>
+
+    <ul class="steps">
+      <li>
+        <div class="step-num">1</div>
+        <p><strong>Preparació del servidor (1–2 h)</strong>Instal·lació de Node.js i PostgreSQL. Configuració del firewall i SSL (Let's Encrypt gratuït).</p>
+      </li>
+      <li>
+        <div class="step-num">2</div>
+        <p><strong>Configuració de l'aplicació (30 min)</strong>Còpia del codi, configuració de variables d'entorn (credencials BD, secrets JWT) i execució de la migració automàtica de la base de dades.</p>
+      </li>
+      <li>
+        <div class="step-num">3</div>
+        <p><strong>Posada en marxa (15 min)</strong>Inici dels serveis. Verificació de la connectivitat i del funcionament del portal ciutadà i el panell policial.</p>
+      </li>
+      <li>
+        <div class="step-num">4</div>
+        <p><strong>Alta d'agents (15 min)</strong>Creació dels comptes dels agents de la Policia Local des del panell d'administració. Configuració del 2FA per a cada agent.</p>
+      </li>
+      <li>
+        <div class="step-num">5</div>
+        <p><strong>Formació (1–2 h)</strong>Sessió pràctica amb els agents: recepció de denúncies, canvi d'estat, notes internes i consulta d'estadístiques.</p>
+      </li>
+      <li>
+        <div class="step-num">6</div>
+        <p><strong>Posada en producció</strong>Publicació de l'URL al web municipal. Difusió als ciutadans del canal de denúncia digital.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-label">07</div>
+    <h2>Beneficis esperats</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="icon">⏱️</span>
+        <h4>Reducció del temps de resposta</h4>
+        <p>Les denúncies arriben directament al panell policial sense intermediaris manuals.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">😊</span>
+        <h4>Millora de l'atenció ciutadana</h4>
+        <p>El ciutadà pot denunciar 24/7 i saber en tot moment l'estat del seu expedient.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">📈</span>
+        <h4>Dades per a la presa de decisions</h4>
+        <p>Estadístiques en temps real sobre volum, zones i temps de resolució.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">🔒</span>
+        <h4>Seguretat jurídica</h4>
+        <p>Compliment total del RGPD i registre d'auditoria que protegeix l'ajuntament davant reclamacions.</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">💶</span>
+        <h4>Cost zero en llicències</h4>
+        <p>Tot el programari és de codi obert. L'únic cost és el servidor (pot ser l'existent).</p>
+      </div>
+      <div class="feature-card">
+        <span class="icon">🏗️</span>
+        <h4>Escalable i mantenible</h4>
+        <p>Codi estàndard (Node.js + React) que qualsevol tècnic informàtic pot mantenir i ampliar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">08</div>
+    <h2>Passos següents</h2>
+    <p>Per avançar amb la implantació, es proposa:</p>
+    <ul>
+      <li>Reunió tècnica per revisar la infraestructura de servidor disponible a l'ajuntament.</li>
+      <li>Revisió del text legal de la política de privacitat amb el DPD de l'ajuntament.</li>
+      <li>Definició del domini/subdomini (p.ex. <em>vehicles.marratxi.es</em>).</li>
+      <li>Acord sobre el calendari de formació als agents.</li>
+      <li>Possible personalització del formulari (estats addicionals, camps específics).</li>
+    </ul>
+  </section>
+
+</div>
+
+<div class="doc-footer">
+  <div>
+    <strong>Sistema de Gestió de Vehicles Abandonats</strong>
+    Proposta tècnica · Ajuntament de Marratxí · Policia Local
+  </div>
+  <div style="text-align:right;">
+    <strong>Versió 1.0 · Març 2026</strong>
+    Document confidencial
+  </div>
+</div>
+</div>
+
+</body>
+</html>
